@@ -1,2 +1,2 @@
 # Chess
-Chess in python using pygame
+Chess in C++ using Raylib
