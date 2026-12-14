@@ -1,2 +1,2 @@
 # Chess
-Chess in C++ using Raylib
+Chess Engine in C++ using Raylib for rendering and bitboards for piece representation
