@@ -3,7 +3,7 @@ A chess engine built from scratch in C++20, featuring a graphical interface usin
 This project was developed to explore chess programming, artificial intelligence, recursive search algorithms and efficient data representation using bitwise operations.
 
 Features
-```text
+
 Chess Engine
 - 64-bit bitboard representation
 - Precomputed attack tables for knights, kings and pawns
@@ -26,7 +26,7 @@ Graphical Interface
 - Legal move highlighting
 - Previous move highlighting
 - Human vs Engine
-```
+
 
 Project Layout:
 ```text
