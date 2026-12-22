@@ -1,6 +1,8 @@
 # Chess Engine
 A Chess Engine in C++ using Raylib for rendering 
 
+Project Layout:
+```text
 Chessv2/
 ├── Images/
 │   └── chess-pieces.png
@@ -17,3 +19,4 @@ Chessv2/
 │   ├── search.h
 │   └── search.cpp
 └── README.md
+'''
