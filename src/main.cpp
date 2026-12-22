@@ -8,6 +8,9 @@
 #include <unordered_map>
 #include "board.h"
 #include "attacks.h"
+#include "movegen.h"
+#include <thread>
+#include "search.h"
 
 // Window settings / config
 const int height = 800;
@@ -26,17 +29,16 @@ const Color BLUE_WHITE = {135, 206, 250, 255};
 const Color BLUE_BLACK = {70, 130, 180, 255}; 
 
 struct GameState {
-    std::optional<std::pair<int, int>> last_start;
-    std::optional<std::pair<int, int>> last_end;
-    std::optional<std::pair<int, int>> selected_square;
-    std::vector<std::pair<int, int>> valid_moves;
+    int last_start = -1;
+    int last_end = -1;
+    int selected_square = -1;
+    std::vector<Move> valid_moves;
 
     bool dragging = false;
     char current_turn = 'w';
     bool game_over = false;
 };
 
-/*
 void HandleInput (Board& board,GameState& state) {
     // Valid piece moves     
     bool pressed = IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
@@ -49,55 +51,55 @@ void HandleInput (Board& board,GameState& state) {
         int row = static_cast<int>(pos.y) / sqSize;
         int col = static_cast<int>(pos.x) / sqSize;
 
-        if(pos.x >= 0 && pos.x < 8 * sqSize && pos.y >= 0 && pos.y < 8 * sqSize){
-            std::pair<int, int> clicked_square = {row, col};
-            if(!state.selected_square){
-                    const std::string& clicked_piece = board.board[row][col];
-                    if(clicked_piece != " " && clicked_piece[0] == state.current_turn){
-                        state.selected_square = clicked_square;
-                        state.valid_moves = get_legal_moves(clicked_square, board.board[row][col], board);
-                        state.dragging = pressed;
-                    }
-                }else if(board.board[row][col][0] == state.current_turn){
-                    state.selected_square = clicked_square;
-                    state.valid_moves = get_legal_moves(clicked_square, board.board[row][col], board);
-                    state.dragging = pressed;
-                }else if(state.selected_square == clicked_square){
-                    state.selected_square = std::nullopt; 
-                    state.valid_moves.clear();
-                }else{
-                    auto [selRow, selCol] = *state.selected_square;
-                    auto moves = get_legal_moves(*state.selected_square,board.board[selRow][selCol],board);
-                    if(moves.empty()){
-                        state.selected_square = std::nullopt;
-                        state.valid_moves.clear();
-                    }
-                    if (std::find(moves.begin(), moves.end(), clicked_square) != moves.end()){
-                        state.last_start = *state.selected_square;
-                        state.last_end = clicked_square;            
-                        execute_move(*state.selected_square,clicked_square,board);
-                        state.selected_square = std::nullopt;
-                        state.current_turn = (state.current_turn == 'w') ? 'b' : 'w';
-                        state.valid_moves.clear();
+        int square = toSquare(row, col);
 
-                        if(is_in_check(state.current_turn,board)){
-                            if(!has_any_legal_moves(state.current_turn,board)){
-                                std::cout << "Checkmate" << "\n";
-                                exit;
-                                state.current_turn = (state.current_turn == 'w') ? 'b' : 'w';
-                                std::cout << state.current_turn << " team Won" << "\n";
-                            }else{
-                                std::cout << "Check" << "\n";
-                            }
+        if(pos.x >= 0 && pos.x < 8 * sqSize && pos.y >= 0 && pos.y < 8 * sqSize){
+            int clicked_square = toSquare(row, col);
+            
+            const std::string& clicked_piece = board.pieceAt(square);
+            if(clicked_piece != " " && clicked_piece[0] == state.current_turn){
+                state.selected_square = clicked_square;
+                state.valid_moves = getPieceLegalMoves(board,square);
+                state.dragging = pressed;
+            }else if(board.pieceAt(square)[0] == state.current_turn){
+                state.selected_square = clicked_square;
+                state.valid_moves = getPieceLegalMoves(board,square);
+                state.dragging = pressed;
+            }else if(state.selected_square == clicked_square){
+                state.selected_square = -1; 
+                state.valid_moves.clear();
+            }else{
+                auto moves = getPieceLegalMoves(board,state.selected_square);
+                if(moves.empty()){
+                    state.selected_square = -1;
+                    state.valid_moves.clear();
+                }
+                auto it = std::find_if(moves.begin(), moves.end(),
+                    [clicked_square](const Move& move) {
+                        return move.to == clicked_square;
+                    });
+                if (it != moves.end()) {
+                    state.last_start = state.selected_square;
+                    state.last_end = clicked_square;
+                    UndoState undo;
+                    board.makeMove(*it, undo);
+                    state.selected_square = -1;
+                    state.current_turn = (state.current_turn == 'w') ? 'b' : 'w';
+                    state.valid_moves.clear();
+                    if(isInCheck(state.current_turn,board)){
+                        if(generateLegalMoves(board,state.current_turn).size() < 1){
+                            std::cout << "Checkmate" << "\n";
+                            state.current_turn = (state.current_turn == 'w') ? 'b' : 'w';
+                            std::cout << state.current_turn << " team Won" << "\n";
+                            state.game_over = true;
                         }else{
-                            if(!has_any_legal_moves(state.current_turn,board)){
-                                std::cout << "Stalemate" << "\n";
-                                exit;
-                                std::cout << "Draw" << "\n";
-                            }
-                            if(is_insufficient_material(board)){
-                                std::cout << "Draw" << "\n";
-                                exit;
+                            std::cout << "Check" << "\n";
+                        }
+                    }else{
+                        if(generateLegalMoves(board,state.current_turn).size() < 1){
+                            std::cout << "Stalemate" << "\n";
+                            std::cout << "Draw" << "\n";
+                            state.game_over = true;
                         }
                     }
                 }
@@ -105,7 +107,7 @@ void HandleInput (Board& board,GameState& state) {
         }
     }
 }
-*/
+
 
 std::unordered_map<std::string, Texture2D> LoadPieceTextures () {
     std::unordered_map<std::string, Texture2D> IMAGES; // Holds the piece images
@@ -150,35 +152,35 @@ void DrawBoard(
             // desciding the alternating chess board pattern
             Color sqColor = ((row + col) % 2 == 0) ? WHITE_SQ : BLACK_SQ;
             // Highlighting the previous move
-            if(state.last_start == std::pair{row, col} ||
-                state.last_end == std::pair{row, col}){
+            int square = toSquare(row,col);
+            if(state.last_start == square ||
+                state.last_end == square){
                 sqColor = ((row + col) % 2 == 0) ? H_WHITE : H_BLACK;
             }
             // Highlighting the selected piece
-            if(state.selected_square == std::pair{row, col}){
+            if(state.selected_square == square){
                 sqColor = ((row + col) % 2 == 0) ? H_WHITE : H_BLACK;
             }
             // Highlighting the possible moves
-            if(std::find(state.valid_moves.begin(), state.valid_moves.end(),
-                        std::pair{row, col}) != state.valid_moves.end()){
+            if (std::any_of(state.valid_moves.begin(), state.valid_moves.end(),
+                [square](const Move& move) {
+                    return move.to == square;
+                })) {
                 sqColor = ((row + col) % 2 == 0) ? BLUE_WHITE : BLUE_BLACK;
             }
             // Drawing the squares
             DrawRectangle(col * sqSize, row * sqSize, sqSize, sqSize, sqColor);
-            int square = toSquare(row,col);
-            std::string piece = board.pieceAt(square);
+            int new_square = toSquare(row,col);
+            std::string piece = board.pieceAt(new_square);
             // Drawing the pieces
             if(IMAGES.count(piece) &&
-            !(state.dragging && state.selected_square == std::pair{row, col})){
+            !(state.dragging && state.selected_square == new_square)){
                 DrawTexture(IMAGES.at(piece),col * sqSize,row * sqSize,WHITE);
             }
         }
         }
-        if(state.dragging && state.selected_square){
-            auto [row, col] = *state.selected_square;
-
-            int square = toSquare(row,col);
-            std::string piece = board.pieceAt(square);
+        if(state.dragging && state.selected_square != -1){
+            std::string piece = board.pieceAt(state.selected_square);
             
             // Drawing the piece which is being dragged
             if(IMAGES.count(piece)){
@@ -202,10 +204,27 @@ int main () {
     print_bitboard(Attacks::knight[27]);
 
     while(!WindowShouldClose()) {
-        /*
         if(!state.game_over){
-            HandleInput(board,state);
-        }*/
+            if (state.current_turn == 'w') {
+                HandleInput(board,state);
+            } else {
+                Move bestMove{-1, -1};
+                Search(board,'b',5,-1000000, 1000000,&bestMove);
+                if (bestMove.from != -1) {
+                    UndoState undo;
+                    board.makeMove(bestMove,undo);
+                    state.last_start = bestMove.from;
+                    state.last_end = bestMove.to;
+                    state.current_turn = 'w';
+
+                    if (generateLegalMoves(board, 'w').empty()) {
+                        state.game_over = true;
+                    }
+                } else {
+                    state.game_over = true;
+                }
+            }  
+        }
 
         BeginDrawing();
         DrawBoard(IMAGES,state,board);
