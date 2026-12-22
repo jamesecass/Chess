@@ -1,6 +1,7 @@
 #pragma once
 
 #include "bitboard.h"
+#include "move.h"
 
 using Bitboard = std::uint64_t;
 
@@ -26,8 +27,19 @@ public:
     Bitboard BLACK_PIECES = BP | BN | BB | BR | BQ | BK;
     Bitboard ALL_PIECES   = WHITE_PIECES | BLACK_PIECES;
 
+    int enPassantTarget = -1;
+
+    bool whiteKingside = true;
+    bool whiteQueenside = true;
+    bool blackKingside = true;
+    bool blackQueenside = true;
+
     void updateOccupancy();   
-    std::string pieceAt(int square) const;             
+    void makeMove(const Move& move, UndoState& undo);
+    void unmakeMove(const Move& move, const UndoState& undo);
+    std::string pieceAt(int square) const;         
 };
 
 bool isInCheck(char colour, const Board& board);
+
+Bitboard& getPieceBitboard(Board& board,const std::string piece);
