@@ -1,9 +1,36 @@
 # Chess Engine
-A Chess Engine in C++ using Raylib for rendering 
+A chess engine built from scratch in C++20, featuring a graphical interface using Raylib, bitboard-based move generation and an AI opponent powered by Negamax search with alpha-beta pruning.
+This project was developed to explore chess programming, artificial intelligence, recursive search algorithms and efficient data representation using bitwise operations.
+
+Features
+```text
+Chess Engine
+- 64-bit bitboard representation
+- Precomputed attack tables for knights, kings and pawns
+- Dynamic sliding piece attack generation
+- Pseudo-legal and legal move generation
+- Check detection
+- Castling
+- En passant
+- Automatic queen promotion on forward pawn moves
+- Make and unmake move functionality
+Engine
+- Negamax search algorithm
+- Alpha-beta pruning
+- Material-based position evaluation
+- Configurable search depth in source code
+- Recursive move exploration
+Graphical Interface
+- Interactive chessboard using Raylib
+- Drag-and-drop piece movement
+- Legal move highlighting
+- Previous move highlighting
+- Human vs Engine
+```
 
 Project Layout:
 ```text
-Chessv2/
+ChessEngine/
 ├── Images/
 │   └── chess-pieces.png
 ├── src/
@@ -19,4 +46,4 @@ Chessv2/
 │   ├── search.h
 │   └── search.cpp
 └── README.md
-'''
+```
