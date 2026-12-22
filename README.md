@@ -2,6 +2,8 @@
 A chess engine built from scratch in C++20, featuring a graphical interface using Raylib, bitboard-based move generation and an AI opponent powered by Negamax search with alpha-beta pruning.
 This project was developed to explore chess programming, artificial intelligence, recursive search algorithms and efficient data representation using bitwise operations.
 
+<img width="798" height="797" alt="image" src="https://github.com/user-attachments/assets/3cf6a9a4-2a4b-49c6-938b-687296fc6a3d" />
+
 Features
 
 Chess Engine
