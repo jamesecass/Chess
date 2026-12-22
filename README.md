@@ -14,12 +14,14 @@ Chess Engine
 - En passant
 - Automatic queen promotion on forward pawn moves
 - Make and unmake move functionality
+
 Engine
 - Negamax search algorithm
 - Alpha-beta pruning
 - Material-based position evaluation
 - Configurable search depth in source code
 - Recursive move exploration
+
 Graphical Interface
 - Interactive chessboard using Raylib
 - Drag-and-drop piece movement
