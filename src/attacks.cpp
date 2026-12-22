@@ -43,18 +43,18 @@ namespace Attacks {
         Bitboard attacks = 0ULL;
 
         // 3 squares below the king
-        if (row > 0) { attacks |= square - 8; }
+        if (row > 0) { attacks |= 1ULL << (square - 8); }
         if (row > 0 && col > 0) { attacks |= 1ULL << (square - 9); }
         if (row > 0 && col < 7) { attacks |= 1ULL << (square - 7); }
 
         // 3 squares above the king 
-        if (row < 7) { attacks |= square + 8; }
+        if (row < 7) { attacks |= 1ULL << (square + 8); }
         if (row < 7 && col > 0) { attacks |= 1ULL << (square + 7); }
         if (row < 7 && col < 7) { attacks |= 1ULL << (square + 9); }
 
         // squares to the left and right of king
-        if (row > 0) { attacks |= 1ULL << (square - 1); }
-        if (row < 7) { attacks |= 1ULL << (square + 1); }
+        if (col > 0) { attacks |= 1ULL << (square - 1); }
+        if (col < 7) { attacks |= 1ULL << (square + 1); }
 
         return attacks;
     }
