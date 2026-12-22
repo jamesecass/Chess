@@ -1,5 +1,6 @@
 #pragma once
-#include "attacks.h"
+
+#include <string>
 
 struct Move {
     int from;
@@ -11,4 +12,15 @@ struct Move {
     bool isCastling = false;
     bool isEnPassant = false;
     bool isDoublePush = false;
+};
+
+struct UndoState {
+    std::string capturedPiece = " ";
+
+    int previousEnPassantTarget;
+
+    bool whiteKingside;
+    bool whiteQueenside;
+    bool blackKingside;
+    bool blackQueenside;
 };
