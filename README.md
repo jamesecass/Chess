@@ -1,2 +1,2 @@
-# Chess
-Chess in C++ using Raylib for rendering 
+# Chess Engine
+A Chess Engine in C++ using Raylib for rendering 
